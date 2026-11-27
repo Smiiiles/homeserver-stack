@@ -1,0 +1,540 @@
+services:
+  cleanuparr:
+    image: ghcr.io/cleanuparr/cleanuparr:latest
+    container_name: cleanuparr
+    restart: unless-stopped
+    ports:
+      - "11011:11011"
+    environment:
+      - PORT=11011
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - UMASK=022
+      - TZ=${TZ}
+    volumes:
+      - ./cleanuparr/config:/config
+
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    environment:
+    - TZ=${TZ}
+    network_mode: host
+    devices:
+    - /dev/dri:/dev/dri
+    volumes:
+    - ./jellyfin/config:/config
+    - ./jellyfin/cache:/cache
+    - /mnt/ssd/jellyfin_transcodes:/cache/transcodes
+    - /mnt/1tbhdd/tv:/1tbhdd/tv
+    - /mnt/1tbhdd/movies:/1tbhdd/movies
+    - /mnt/1tbhdd/anime:/1tbhdd/anime
+    - /mnt/4tbhdd/tv:/4tbhdd/tv
+    - /mnt/4tbhdd/movies:/4tbhdd/movies
+    - /mnt/4tbhdd/anime:/4tbhdd/anime
+    - /mnt/ssd/tv:/ssd/tv
+    - /mnt/ssd/movies:/ssd/movies
+    - /mnt/ssd/anime:/ssd/anime
+    - /mnt/nvme/tv:/nvme/tv
+    - /mnt/nvme/movies:/nvme/movies
+    - /mnt/nvme/anime:/nvme/anime
+    - ./jellyfin/fallback-fonts:/usr/share/fonts/truetype/noto:ro
+    - /mnt/1tbhdd/backups/jellyfin:/backup
+    labels:
+    - "com.centurylinklabs.watchtower.lifecycle.pre-update=/bin/sh -c 'tar -czf /backup/jellyfin-preupdate-$$(date +%F-%H%M).tar.gz -C /config --exclude=./metadata --exclude=./log --exclude=./transcodes .'"
+    - "com.centurylinklabs.watchtower.lifecycle.pre-update-timeout=15"
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+  immich-server:
+    image: ghcr.io/immich-app/immich-server:release
+    container_name: immich_server
+    environment:
+    - TZ=${TZ}
+    ports:
+    - 2283:2283
+    volumes:
+    - /mnt/1tbhdd/photos:/usr/src/app/upload
+    - /etc/localtime:/etc/localtime:ro
+    - /mnt/1tbhdd/photos/library:/usr/src/app/external
+    env_file:
+    - immich.env
+    depends_on:
+    - immich-redis
+    - immich-postgres
+    restart: unless-stopped
+
+  immich-machine-learning:
+    image: ghcr.io/immich-app/immich-machine-learning:release
+    container_name: immich_ml
+    environment:
+    - TZ=${TZ}
+    volumes:
+    - immich-model-cache:/cache
+    env_file:
+    - immich.env
+    restart: unless-stopped
+
+  immich-redis:
+    image: redis:6.2-alpine
+    container_name: immich_redis
+    environment:
+    - TZ=${TZ}
+    restart: unless-stopped
+
+  immich-postgres:
+    image: ghcr.io/immich-app/postgres:14-vectorchord0.3.0-pgvectors0.2.0
+    container_name: immich_postgres
+    environment:
+    - TZ=${TZ}
+    env_file:
+    - immich.env
+    volumes:
+    - immich-pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  jellyseerr:
+    image: ghcr.io/seerr-team/seerr:latest
+    container_name: jellyseerr
+    init: true
+    environment:
+    - TZ=${TZ}
+    network_mode: host
+    volumes:
+    - ./jellyseerr/config:/app/config
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:5055/api/v1/status || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  jfa-go:
+    image: hrfee/jfa-go:latest
+    container_name: jfa-go
+    environment:
+    - TZ=${TZ}
+    network_mode: host
+    volumes:
+    - ./jfa-go/config:/data
+    - /etc/localtime:/etc/localtime:ro
+    restart: unless-stopped
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    network_mode: host
+    environment:
+    - TZ=${TZ}
+    - PUID=${PUID}
+    - PGID=${PGID}
+    volumes:
+    - ./radarr/config:/config
+    - /mnt/1tbhdd:/1tbhdd
+    - /mnt/ssd:/ssd
+    - /mnt/nvme:/nvme
+    - /mnt/1tbhdd/downloads:/downloads
+    - /mnt/4tbhdd:/4tbhdd
+    restart: unless-stopped
+
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:develop
+    container_name: sonarr
+    network_mode: host
+    environment:
+    - TZ=${TZ}
+    - PUID=${PUID}
+    - PGID=${PGID}
+    volumes:
+    - ./sonarr/config:/config
+    - /mnt/1tbhdd:/1tbhdd
+    - /mnt/ssd:/ssd
+    - /mnt/nvme:/nvme
+    - /mnt/1tbhdd/downloads:/downloads
+    - /mnt/4tbhdd:/4tbhdd
+    restart: unless-stopped
+
+  lidarr:
+    image: lscr.io/linuxserver/lidarr:nightly
+    container_name: lidarr
+    profiles:
+    - music
+    labels:
+    - com.centurylinklabs.watchtower.enable=false
+    network_mode: host
+    environment:
+    - TZ=${TZ}
+    - PUID=${PUID}
+    - PGID=${PGID}
+    volumes:
+    - ./lidarr/config:/config
+    - /mnt/1tbhdd:/1tbhdd
+    restart: unless-stopped
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    network_mode: service:gluetun
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    environment:
+    - TZ=${TZ}
+    - PUID=${PUID}
+    - PGID=${PGID}
+    volumes:
+    - ./prowlarr/config:/config
+    restart: unless-stopped
+
+  bazarr:
+    image: lscr.io/linuxserver/bazarr:latest
+    container_name: bazarr
+    network_mode: host
+    environment:
+    - TZ=${TZ}
+    - PUID=${PUID}
+    - PGID=${PGID}
+    volumes:
+    - ./bazarr/config:/config
+    - /mnt/1tbhdd:/1tbhdd
+    - /mnt/ssd:/ssd
+    - /mnt/nvme:/nvme
+    - /mnt/4tbhdd:/4tbhdd
+    restart: unless-stopped
+
+  gluetun:
+    image: qmcgaw/gluetun@sha256:cbafe0945d0fe5a3c55ca64d43a85c5db270458f4c645ee65797b527f6f57a64
+    container_name: gluetun
+    labels:
+    - com.centurylinklabs.watchtower.enable=false
+    cap_add:
+    - NET_ADMIN
+    devices:
+    - /dev/net/tun:/dev/net/tun
+    env_file:
+    - ./gluetun/gluetun.env
+    ports:
+    - 8090:8080
+    - 9696:9696
+    - 8191:8191
+    - 7474:7474
+    - 5030:5030
+    - 2468:2468
+    volumes:
+    - ./gluetun:/gluetun
+    - ./gluetun/iptables:/iptables:ro
+    restart: unless-stopped
+    sysctls:
+    - net.ipv6.conf.all.disable_ipv6=0
+    networks:
+    - default
+    - gluetun6
+
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:libtorrentv1@sha256:0b9fb8d50dfe6ac302eb84d63df40eb2eef6b5c189e4d5e0d1da126b4852e642
+    container_name: qbittorrent
+    labels:
+    - com.centurylinklabs.watchtower.enable=false
+    mem_limit: 4g
+    memswap_limit: 4g
+    environment:
+    - TZ=${TZ}
+    - PUID=${PUID}
+    - PGID=${PGID}
+    network_mode: service:gluetun
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    volumes:
+    - ./qbittorrent/config:/config
+    - /mnt/4tbhdd/downloads:/4tbhdd/downloads
+    - /mnt/1tbhdd/downloads:/1tbhdd/downloads
+    - /mnt/1tbhdd/downloads:/downloads
+    - /mnt/nvme:/nvme
+    restart: unless-stopped
+
+  navidrome:
+    image: deluan/navidrome:latest
+    container_name: navidrome
+    profiles:
+    - music
+    network_mode: host
+    environment:
+    - TZ=${TZ}
+    - ND_SCANSCHEDULE=1h
+    - ND_LOGLEVEL=info
+    - ND_BASEURL=/navidrome
+    - ND_PORT=4533
+    - ND_MUSICFOLDER=/1tbhdd/music
+    volumes:
+    - ./navidrome:/data
+    - /mnt/1tbhdd/music:/1tbhdd/music:ro
+    - /mnt/1tbhdd/downloads/aurral:/1tbhdd/downloads/aurral:ro
+    restart: unless-stopped
+
+  slskd:
+    image: slskd/slskd:latest
+    container_name: slskd
+    profiles:
+    - music
+    user: "${PUID}:${PGID}"
+    network_mode: service:gluetun
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    environment:
+    - TZ=${TZ}
+    volumes:
+    - ./slskd:/app
+    - /mnt/1tbhdd/downloads/slskd:/1tbhdd/downloads/slskd
+    - /mnt/1tbhdd/music:/1tbhdd/music:ro
+    restart: unless-stopped
+
+  aurral:
+    image: ghcr.io/lklynet/aurral:latest
+    container_name: aurral
+    profiles:
+    - music
+    environment:
+    - TZ=${TZ}
+    - PUID=${PUID}
+    - PGID=${PGID}
+    ports:
+    - 3011:3001
+    volumes:
+    - ./aurral/config:/config
+    - /mnt/1tbhdd:/1tbhdd
+    restart: unless-stopped
+
+  cross-seed:
+    image: ghcr.io/cross-seed/cross-seed:7.0.0-33
+    container_name: cross-seed
+    user: "${PUID}:${PGID}"
+    command: daemon
+    network_mode: service:gluetun
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    environment:
+    - TZ=${TZ}
+    volumes:
+    - ./cross-seed:/config
+    - /mnt/1tbhdd/downloads:/downloads
+    - /mnt/4tbhdd/downloads:/4tbhdd/downloads
+    - /mnt/1tbhdd/downloads:/1tbhdd/downloads
+    restart: unless-stopped
+
+  watchtower:
+    image: nickfedor/watchtower:latest
+    container_name: watchtower
+    environment:
+    - TZ=${TZ}
+    - WATCHTOWER_CLEANUP=true
+    - WATCHTOWER_SCHEDULE=0 0 4 * * *
+    - WATCHTOWER_LIFECYCLE_HOOKS=true
+    volumes:
+    - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
+  scrutiny:
+    image: ghcr.io/analogj/scrutiny:master-omnibus
+    container_name: scrutiny
+    environment:
+    - TZ=${TZ}
+    privileged: true
+    ports:
+    - 8088:8080
+    volumes:
+    - ./scrutiny/config:/opt/scrutiny/config
+    - /run/udev:/run/udev:ro
+    cap_add:
+    - SYS_RAWIO
+    devices:
+    - /dev/sda:/dev/sda
+    - /dev/sdb:/dev/sdb
+    - /dev/sdc:/dev/sdc
+    - /dev/nvme0n1:/dev/nvme0n1
+    - /dev/nvme0:/dev/nvme0
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:latest
+    container_name: caddy
+    environment:
+    - TZ=${TZ}
+    - HOST_IP=${HOST_IP}
+    network_mode: host
+    volumes:
+    - ./caddy/config:/etc/caddy
+    - ./caddy/data:/data
+    - /mnt/1tbhdd/logs/caddy:/var/log/caddy
+    labels:
+    - "com.centurylinklabs.watchtower.enable=false"
+    restart: unless-stopped
+
+  list-sync:
+    image: ghcr.io/woahai321/list-sync:main
+    container_name: list-sync
+    network_mode: host
+    depends_on:
+      jellyseerr:
+        condition: service_healthy
+    environment:
+    - TZ=${TZ}
+    - JELLYSEERR_URL=http://${HOST_IP}:5055
+    - JELLYSEERR_API_KEY=${SEERR_API_KEY}
+    - SYNC_INTERVAL=1
+    volumes:
+    - ./list-sync:/usr/src/app/data
+    restart: unless-stopped
+
+  pihole:
+    image: pihole/pihole:latest
+    container_name: pihole
+    ports:
+    - 53:53/tcp
+    - 53:53/udp
+    - 8888:80/tcp
+    environment:
+    - FTLCONF_webserver_api_password=${PIHOLE_PASSWORD}
+    - TZ=${TZ}
+    volumes:
+    - ./pihole/etc-pihole:/etc/pihole
+    - ./pihole/etc-dnsmasq.d:/etc/dnsmasq.d
+    networks:
+    - default
+    - dns
+    restart: unless-stopped
+
+  unbound:
+    image: klutchell/unbound:latest
+    container_name: unbound
+    volumes:
+    - ./unbound:/etc/unbound/custom.conf.d:ro
+    networks:
+      dns:
+        ipv4_address: 172.30.53.3
+    restart: unless-stopped
+
+  homarr:
+    image: ghcr.io/homarr-labs/homarr:latest
+    container_name: homarr
+    network_mode: host
+    environment:
+    - HOSTNAME=${HOST_IP}
+    - TZ=${TZ}
+    - SECRET_ENCRYPTION_KEY=${HOMARR_SECRET_KEY}
+    volumes:
+    - ./homarr/appdata:/appdata
+    - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
+  uptime-kuma:
+    image: louislam/uptime-kuma:latest
+    container_name: uptime-kuma
+    environment:
+    - TZ=${TZ}
+    network_mode: host
+    volumes:
+    - ./uptime-kuma:/app/data
+    - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c", "sleep 10 && node server/server.js --port=3002"]
+    labels:
+    - com.centurylinklabs.watchtower.enable=false
+
+  dashdot:
+    image: mauricenino/dashdot:latest
+    container_name: dashdot
+    network_mode: host
+    privileged: true
+    environment:
+    - TZ=${TZ}
+    - DASHDOT_PORT=3003
+    - DASHDOT_ENABLE_CPU_TEMPS=true
+    volumes:
+    - /:/mnt/host:ro
+    restart: unless-stopped
+
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: flaresolverr
+    network_mode: service:gluetun
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    environment:
+    - TZ=${TZ}
+    - LOG_LEVEL=info
+    restart: unless-stopped
+
+  tdarr:
+    image: ghcr.io/haveagitgat/tdarr:latest
+    container_name: tdarr
+    network_mode: host
+    environment:
+    - PUID=${PUID}
+    - PGID=${PGID}
+    - TZ=${TZ}
+    - serverIP=0.0.0.0
+    - serverPort=8266
+    - webUIPort=8265
+    - internalNode=true
+    - internalNodeIP=0.0.0.0
+    - nodeID=MainNode
+    volumes:
+    - ./tdarr/server:/app/server
+    - ./tdarr/configs:/app/configs
+    - ./tdarr/logs:/app/logs
+    - /mnt/1tbhdd:/1tbhdd
+    - /mnt/ssd:/ssd
+    - /mnt/nvme:/nvme
+    - /mnt/1tbhdd/tdarr_cache:/temp
+    - /mnt/4tbhdd:/4tbhdd
+    - ./tdarr/server/Tdarr/Plugins/Local:/app/Tdarr_Node/assets/app/plugins/Local
+    devices:
+    - /dev/dri:/dev/dri
+    group_add:
+    - "105"
+    restart: unless-stopped
+
+  recyclarr:
+    image: ghcr.io/recyclarr/recyclarr:8
+    container_name: recyclarr
+    network_mode: host
+    user: "${PUID}:${PGID}"
+    environment:
+    - TZ=${TZ}
+    volumes:
+    - ./recyclarr/config:/config
+    restart: unless-stopped
+
+  autobrr:
+    image: ghcr.io/autobrr/autobrr:latest
+    container_name: autobrr
+    network_mode: service:gluetun
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    user: "${PUID}:${PGID}"
+    environment:
+    - TZ=${TZ}
+    volumes:
+    - ./autobrr/config:/config
+    restart: unless-stopped
+
+volumes:
+  immich-model-cache:
+  immich-pgdata:
+
+networks:
+  dns:
+    ipam:
+      config:
+      - subnet: 172.30.53.0/29
+  gluetun6:
+    enable_ipv4: false
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: fd42:7a1e:6e74::/64

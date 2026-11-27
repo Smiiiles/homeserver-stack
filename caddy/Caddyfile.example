@@ -1,0 +1,54 @@
+(protect) {
+	log {
+		output file /var/log/caddy/access.log {
+			roll_size 50MiB
+			roll_keep 5000
+			roll_keep_for 17520h
+		}
+	}
+}
+
+watch.example.duckdns.org {
+	import protect
+	reverse_proxy {$HOST_IP}:8096
+}
+
+request.example.duckdns.org {
+	import protect
+	reverse_proxy {$HOST_IP}:5055
+}
+
+music.example.duckdns.org {
+	import protect
+	reverse_proxy {$HOST_IP}:4533
+}
+
+photos.example.duckdns.org {
+	import protect
+	reverse_proxy {$HOST_IP}:2283
+}
+
+accounts.example.duckdns.org {
+	import protect
+	reverse_proxy {$HOST_IP}:8056
+}
+
+search.example.duckdns.org {
+	import protect
+	@authed header Cookie *searx_auth=CHANGE_ME_RANDOM_TOKEN*
+	handle @authed {
+		reverse_proxy {$HOST_IP}:8180
+	}
+	handle {
+		route {
+			basic_auth {
+				youruser CHANGE_ME_BCRYPT_HASH
+			}
+			header {
+				+Set-Cookie "searx_auth=CHANGE_ME_RANDOM_TOKEN; Max-Age=315360000; Path=/; Secure; HttpOnly; SameSite=Lax"
+				defer
+			}
+			reverse_proxy {$HOST_IP}:8180
+		}
+	}
+}

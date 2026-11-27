@@ -1,0 +1,17 @@
+services:
+  changedetection:
+    image: ghcr.io/dgtlmoon/changedetection.io
+    container_name: changedetection
+    environment:
+      - PLAYWRIGHT_DRIVER_URL=ws://sockpuppetbrowser:3000
+    volumes:
+      - ./data:/datastore
+    ports:
+      - 5100:5000
+    restart: unless-stopped
+  sockpuppetbrowser:
+    image: dgtlmoon/sockpuppetbrowser:latest
+    container_name: sockpuppetbrowser
+    cap_add:
+      - SYS_ADMIN
+    restart: unless-stopped

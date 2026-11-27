@@ -1,0 +1,11 @@
+.raw/
+.env
+*.env
+!*.env.example
+*.bak
+*.bak-*
+*/config/
+*/data/
+caddy/config/
+caddy/data/
+tracker-tracker/src/

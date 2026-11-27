@@ -1,0 +1,41 @@
+name: tracker-tracker
+
+services:
+  tracker-tracker-app:
+    image: tracker-tracker:local
+    restart: unless-stopped
+    container_name: tracker-tracker-app
+    ports:
+      - "3077:3000"
+    environment:
+      POSTGRES_HOST: tracker-tracker-db
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      SESSION_SECRET: ${SESSION_SECRET}
+      TZ: ${TZ}
+    volumes:
+      - ./data:/data
+    depends_on:
+      tracker-tracker-db:
+        condition: service_healthy
+
+  tracker-tracker-db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    container_name: tracker-tracker-db
+    environment:
+      POSTGRES_DB: tracker_tracker
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./src/postgres/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  pgdata:
