@@ -2,7 +2,7 @@
 
 The Docker Compose setup of a single home server running Fedora Server: media, photos, music, DNS, monitoring and a reverse proxy. Everything is in one main compose file, plus a few small projects in their own folders.
 
-Written with Claude (Anthropic).
+Written with Claude Opus 5.5 (Medium).
 
 ## What's in it
 
