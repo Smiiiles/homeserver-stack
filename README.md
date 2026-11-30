@@ -1,8 +1,14 @@
-# homeserver-stack
+<h1 align="center">homeserver-stack</h1>
+
+<p align="center">
+  <a href="https://github.com/Smiiiles/homeserver-stack/releases/latest"><img src="https://img.shields.io/github/v/release/Smiiiles/homeserver-stack" alt="Latest release"></a>
+  <a href="https://github.com/Smiiiles/homeserver-stack/stargazers"><img src="https://img.shields.io/github/stars/Smiiiles/homeserver-stack" alt="GitHub stars"></a>
+  <a href="https://github.com/Smiiiles/homeserver-stack/commits/main"><img src="https://img.shields.io/github/last-commit/Smiiiles/homeserver-stack" alt="Last commit"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Smiiiles/homeserver-stack" alt="License"></a>
+  <a href="https://ko-fi.com/smiiles"><img src="https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=kofi&logoColor=white" alt="Support on Ko-fi"></a>
+</p>
 
 The Docker Compose setup of a single home server running Fedora Server: media, photos, music, DNS, monitoring and a reverse proxy. Everything is in one main compose file, plus a few small projects in their own folders.
-
-Written with Claude Opus 5.5 (Medium).
 
 ## What's in it
 
@@ -82,6 +88,22 @@ git clone https://github.com/rednato25/tracker-tracker tracker-tracker/src && do
 - **Scrutiny** has the disk devices hardcoded (`/dev/sda` and so on). Change them to match your machine.
 - **Tdarr** needs `/dev/dri` and the `render` group's GID in `group_add` for VAAPI.
 
+## A few notes
+
+- This is a side project, maintained when time allows. Bug reports and pull requests are welcome. If something breaks, say which service, your distro and Docker version, and include `docker compose logs` for that service. That helps a lot when trying to reproduce it.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to get started. Everyone taking part in the project is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## Support
+
+If it's useful to you, starring the repo or buying me a coffee on [Ko-fi](https://ko-fi.com/smiiles) helps keep it going.
+
+Questions, bugs or feature requests: open an [issue](https://github.com/Smiiiles/homeserver-stack/issues), or email [smiles.foil072@passinbox.com](mailto:smiles.foil072@passinbox.com).
+
 ## License
 
-MIT, see `LICENSE`.
+MIT, see [LICENSE](LICENSE).
+
+Written with Claude Opus 5.5 (Medium).
