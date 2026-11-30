@@ -27,6 +27,14 @@ The Docker Compose setup of a single home server running Fedora Server: media, p
 
 Separate projects: `paperless/` (Paperless-ngx), `searxng/` (SearXNG), `changedetection/` (changedetection.io), `tracker-tracker/`.
 
+## Second server
+
+[`laptopserver/`](laptopserver/) is a second, much smaller box at another location: DNS for that network (Pi-hole and unbound) plus one minimal, well-configured qBittorrent behind a VPN, with cross-seed and Cleanuparr. No *arr apps. Its README explains the setup.
+
+## Docs
+
+[`docs/`](docs/) has notes on the firewall and fail2ban, the VPN setup, Cleanuparr rules and monitoring, for both servers.
+
 ## Layout
 
 The compose file assumes these mounts on the host. Change them to your own disks:

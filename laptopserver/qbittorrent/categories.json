@@ -1,0 +1,4 @@
+{
+    "manual": {"save_path": "/downloads/manual", "download_path": ""},
+    "keep": {"save_path": "/downloads/keep", "download_path": ""}
+}

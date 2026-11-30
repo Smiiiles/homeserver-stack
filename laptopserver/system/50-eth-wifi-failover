@@ -1,0 +1,6 @@
+#!/bin/bash
+[ "$CONNECTION_ID" = "server-eth" ] || exit 0
+case "$2" in
+  up) nmcli device disconnect wlp2s0 ;;
+  down) nmcli device connect wlp2s0 ;;
+esac
