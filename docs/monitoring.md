@@ -10,7 +10,7 @@ The second server's monitors: qBittorrent, Prowlarr, cross-seed, Cleanuparr, Pi-
 
 ## Use the `:2` tag
 
-The `latest` tag of `louislam/uptime-kuma` still points to v1, which no longer gets fixes. Use `louislam/uptime-kuma:2`. On a fresh v2 install, `UPTIME_KUMA_DB_TYPE=sqlite` skips the page that asks which database to use.
+The `latest` tag of `louislam/uptime-kuma` still points to v1, which no longer gets fixes. Use `louislam/uptime-kuma:2`. On a fresh v2 install, `UPTIME_KUMA_DB_TYPE=sqlite` skips the page that asks which database to use. Both servers run v2. An existing v1 install migrates its database on the first v2 start; with about 35 monitors and four months of history that took a long while, and Kuma is down until it finishes. Back up the data folder first and don't stop the container mid-migration.
 
 ## Disk alerts
 
