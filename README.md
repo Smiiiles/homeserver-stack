@@ -95,10 +95,7 @@ git clone https://github.com/rednato25/tracker-tracker tracker-tracker/src && do
 - **Watchtower** updates everything at 04:00 except containers labeled `com.centurylinklabs.watchtower.enable=false` (gluetun, qBittorrent, Lidarr, Uptime Kuma, Caddy). Jellyfin gets a config backup tarball before each update.
 - **Scrutiny** has the disk devices hardcoded (`/dev/sda` and so on). Change them to match your machine.
 - **Tdarr** needs `/dev/dri` and the `render` group's GID in `group_add` for VAAPI.
-
-## A few notes
-
-- This is a side project, maintained when time allows. Bug reports and pull requests are welcome. If something breaks, say which service, your distro and Docker version, and include `docker compose logs` for that service. That helps a lot when trying to reproduce it.
+- Built for my own setup and fixed when I have time. Issues and pull requests are welcome. If something breaks, say which service, your distro and Docker version, and include `docker compose logs` for that service. That helps a lot when trying to reproduce it.
 
 ## Contributing
 
