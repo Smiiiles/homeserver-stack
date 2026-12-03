@@ -9,22 +9,33 @@ Open an [issue](https://github.com/Smiiiles/homeserver-stack/issues). Describe w
 ## Making a change
 
 1. Fork the repo and branch off `main`.
-2. Make your change in the existing code style. Look at the surrounding code first so it fits in.
-3. Check the compose file with `docker compose config` and start the services you changed.
+2. Validate the compose file and start only the services you changed:
+
+   ~~~
+   docker compose config -q
+   docker compose up -d <service>
+   ~~~
+
+3. If the service should run behind gluetun, check that it still does. This should print `container:` followed by gluetun's ID:
+
+   ~~~
+   docker inspect -f '{{.HostConfig.NetworkMode}}' <service>
+   ~~~
+
 4. Open a pull request that says what changed and how you tested it.
 
-For larger changes or new features, open an issue first, so the idea and approach can be discussed before you spend time on it.
+Open an issue first for bigger changes or new features, so we can agree on the approach before you spend time on it.
 
-## Review
+## Be careful with
 
-Every pull request is reviewed before merging. Changes get extra attention when they touch:
+These can expose a server or leak your IP:
 
-- ports exposed to the internet and the reverse proxy
-- VPN routing (gluetun) and anything that could leak the real IP
-- secrets and passwords, which belong in `.env` files, never in the repo
-- volumes and anything that can delete data
+- ports opened to the internet, and reverse proxy routes in the Caddyfile
+- anything that takes a container off gluetun's network, so its traffic leaves without the VPN
+- passwords and keys. They go in `.env` files, never in the repo
+- volumes, and anything that can delete data
 
-If your change touches any of these, say so in the pull request and explain why it's needed.
+Say in the pull request if your change touches any of these, and why.
 
 ## License
 
