@@ -22,7 +22,8 @@ Open an [issue](https://github.com/Smiiiles/homeserver-stack/issues). Describe w
    docker inspect -f '{{.HostConfig.NetworkMode}}' <service>
    ~~~
 
-4. Open a pull request that says what changed and how you tested it.
+4. If users will notice the change, add a line under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
+5. Open a pull request that says what changed and how you tested it.
 
 Open an issue first for bigger changes or new features, so we can agree on the approach before you spend time on it.
 
