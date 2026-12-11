@@ -116,6 +116,20 @@ services:
       - ./cleanuparr/config:/config
     restart: unless-stopped
 
+  qui:
+    image: ghcr.io/autobrr/qui:latest
+    container_name: qui
+    restart: unless-stopped
+    ports:
+      - 7476:7476
+    environment:
+      - TZ=${TZ}
+      - PUID=${PUID}
+      - PGID=${PGID}
+    volumes:
+      - ./qui/config:/config
+      - ${TORRENT_DIR}:/downloads
+
   uptime-kuma:
     image: louislam/uptime-kuma:2
     container_name: uptime-kuma

@@ -3,7 +3,7 @@
 An old laptop (Lenovo IdeaPad 3, i3-1215U, 8 GB RAM, 256 GB NVMe) running Fedora Server with the lid closed. It sits at a second location, away from the main server, and does two jobs:
 
 1. **DNS for that network.** Pi-hole with unbound, the same chain as the main server: Pi-hole -> unbound -> DNS over TLS to Quad9.
-2. **A small, private torrent client.** One qBittorrent behind a VPN, with Prowlarr and cross-seed for cross-seeding and Cleanuparr for seeding rules. No Sonarr, Radarr or other *arr apps. Torrents are added by hand in the web UI and live on the internal disk, so storage is kept small on purpose.
+2. **A small, private torrent client.** One qBittorrent behind a VPN, with qui as the web UI, Prowlarr and cross-seed for cross-seeding, and Cleanuparr for seeding rules. No Sonarr, Radarr or other *arr apps. Torrents are added by hand in the web UI and live on the internal disk, so storage is kept small on purpose.
 
 Everything else is there to keep those two jobs healthy: monitoring, dashboards, update and backup jobs, fail2ban and a firewall.
 
@@ -12,12 +12,12 @@ Everything else is there to keep those two jobs healthy: monitoring, dashboards,
 | Area | Services |
 | --- | --- |
 | DNS | Pi-hole, unbound |
-| Torrents | qBittorrent, Prowlarr, cross-seed, Cleanuparr |
+| Torrents | qBittorrent, qui, Prowlarr, cross-seed, Cleanuparr |
 | VPN | gluetun (AirVPN over WireGuard). qBittorrent, Prowlarr and cross-seed share its network namespace |
 | Monitoring and dashboards | Uptime Kuma (v2), Scrutiny, Dashdot, Homarr |
 | Management | Watchtower, Portainer agent (managed from the main server's Portainer) |
 
-Web UIs: Pi-hole 8888, qBittorrent 8090, Prowlarr 9696, cross-seed 2468, Cleanuparr 11011, Uptime Kuma 3002, Dashdot 3003, Scrutiny 8088, Homarr 7575.
+Web UIs: Pi-hole 8888, qBittorrent 8090, qui 7476, Prowlarr 9696, cross-seed 2468, Cleanuparr 11011, Uptime Kuma 3002, Dashdot 3003, Scrutiny 8088, Homarr 7575.
 
 ## Setup
 
@@ -57,6 +57,11 @@ docker exec qbittorrent curl -fsS --data-urlencode 'json={"web_ui_host_header_va
 ```
 
 - On completion, qBittorrent calls cross-seed's webhook (`[AutoRun]` in the config), so new downloads get cross-seeded right away.
+
+## qui
+
+- Runs on the default compose bridge on port `7476` with `${TORRENT_DIR}:/downloads` mounted to match qBittorrent, so Local Filesystem Access and Copy groups work.
+- Connects to qBittorrent over the compose bridge (`http://gluetun:8080`, or `:8090` if `WEBUI_PORT=8090`) and Prowlarr at `http://<host-ip>:9696`. Runs standalone, not linked to the main server's instance.
 
 ## Ethernet and Wi-Fi
 

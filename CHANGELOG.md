@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `qui` (`ghcr.io/autobrr/qui:latest`, port `7476`) on both the main server and `laptopserver/`, with matching qBittorrent download mounts for Local Filesystem Access and Copy groups.
+
 ### Changed
 
 - Uptime Kuma moved to the v2 tag, with notes on migrating from v1.

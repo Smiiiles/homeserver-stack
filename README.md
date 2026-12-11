@@ -16,7 +16,7 @@ The Docker Compose setup of a single home server running Fedora Server: media, p
 | --- | --- |
 | Media | Jellyfin, Seerr, JFA-Go, list-sync |
 | Library management | Sonarr, Radarr, Bazarr, Prowlarr, Recyclarr, Tdarr |
-| Downloads | qBittorrent, autobrr, cross-seed, FlareSolverr, Cleanuparr |
+| Downloads | qBittorrent, qui, autobrr, cross-seed, FlareSolverr, Cleanuparr |
 | Music (profile `music`) | Lidarr, Navidrome, slskd, Aurral |
 | Photos | Immich |
 | VPN | gluetun, with the download clients and indexers in its network namespace |
@@ -29,7 +29,7 @@ Separate projects: `paperless/` (Paperless-ngx), `searxng/` (SearXNG), `changede
 
 ## Second server
 
-[`laptopserver/`](laptopserver/) is a second, much smaller box at another location: DNS for that network (Pi-hole and unbound) plus one minimal, well-configured qBittorrent behind a VPN, with cross-seed and Cleanuparr. No *arr apps. Its README explains the setup.
+[`laptopserver/`](laptopserver/) is a second, much smaller box at another location: DNS for that network (Pi-hole and unbound) plus one minimal, well-configured qBittorrent behind a VPN, with qui, cross-seed and Cleanuparr. No *arr apps. Its README explains the setup.
 
 ## Docs
 
@@ -89,6 +89,7 @@ git clone https://github.com/rednato25/tracker-tracker tracker-tracker/src && do
 
 ## Notes
 
+- **qui**: runs on the default compose bridge on port `7476` and mounts the same download paths as qBittorrent so Local Filesystem Access and Copy groups (collapsing cross-seeds into one row) work. Connects to qBittorrent at `http://gluetun:8080`, Prowlarr at `http://<host-ip>:9696` (Prowlarr's Kestrel server rejects the `gluetun` hostname), and Sonarr/Radarr on their host ports.
 - **gluetun**: `gluetun/iptables/post-rules.txt` blocks IPv6 web traffic inside the VPN namespace, so nothing leaks over IPv6 if the provider's IPv6 is flaky.
 - **unbound**: runs on a small internal network (`172.30.53.0/29`, fixed IP `172.30.53.3`). Set Pi-hole's upstream DNS to `172.30.53.3#53`.
 - **Caddy**: `HOST_IP` is passed into the container, so the Caddyfile can use `{$HOST_IP}`. The SearXNG block shows a login that sets a long-lived cookie, so you only log in once per browser. Generate the hash with `caddy hash-password`.
@@ -111,4 +112,4 @@ Questions, bugs or feature requests: open an [issue](https://github.com/Smiiiles
 
 MIT, see [LICENSE](LICENSE).
 
-Written with Claude Opus 5.5 (Medium).
+Written with Claude Opus 5.5 (Medium) and Gemini 4 Neon (High).

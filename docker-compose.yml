@@ -523,6 +523,23 @@ services:
     - ./autobrr/config:/config
     restart: unless-stopped
 
+  qui:
+    image: ghcr.io/autobrr/qui:latest
+    container_name: qui
+    restart: unless-stopped
+    ports:
+    - "7476:7476"
+    environment:
+    - TZ=${TZ}
+    - PUID=${PUID}
+    - PGID=${PGID}
+    volumes:
+    - ./qui/config:/config
+    - /mnt/4tbhdd/downloads:/4tbhdd/downloads
+    - /mnt/1tbhdd/downloads:/1tbhdd/downloads
+    - /mnt/1tbhdd/downloads:/downloads
+    - /mnt/nvme:/nvme
+
 volumes:
   immich-model-cache:
   immich-pgdata:
